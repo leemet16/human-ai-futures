@@ -3,6 +3,8 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { HumancodePage } from './components/HumancodePage';
 import { ComicPage } from './components/ComicPage';
+import { FindingsPage } from './components/FindingsPage';
+import { BeyondComicsPage } from './components/BeyondComicsPage';
 import { COMICS } from './data/comics';
 
 const rootElement = document.getElementById('root');
@@ -18,7 +20,11 @@ const Root: React.FC = comic
   ? () => <ComicPage comic={comic} />
   : path === '/humancode'
     ? HumancodePage
-    : App;
+    : path === '/findings'
+      ? FindingsPage
+      : path === '/beyond-comics'
+        ? BeyondComicsPage
+        : App;
 
 const root = ReactDOM.createRoot(rootElement);
 root.render(

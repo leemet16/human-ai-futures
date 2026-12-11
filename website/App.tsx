@@ -2,9 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
 import { Section } from './components/Section';
 import { Button } from './components/ui/Button';
-import { PrefaceBody } from './components/HumancodePage';
+import { HumanLoopFramings, Screenshot, WORKSPACE_SHOT } from './components/pageParts';
 import { ComicActions } from './components/ComicPage';
-import { COMICS } from './data/comics';
+import { ANTHOLOGY, COMICS, downloadSize, downloadUrl, fullResUrl } from './data/comics';
 
 const App: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -33,13 +33,13 @@ const App: React.FC = () => {
   };
 
   const navLinks = [
-    { label: 'Amplification', href: '#amplification' },
-    { label: 'Humancode', href: '#humancode' },
     { label: 'Studio', href: '#studio' },
     { label: 'Anthology', href: '#anthology' },
-    { label: 'Work', href: '#work' },
-    { label: 'Writing', href: '#writing' },
+    { label: 'Humancode', href: '#humancode' },
+    { label: 'Findings', href: '#findings' },
+    { label: 'Beyond comics', href: '/beyond-comics' },
     { label: 'About', href: '#about' },
+    { label: 'Contact', href: '#connect' },
   ];
 
   return (
@@ -78,6 +78,8 @@ const App: React.FC = () => {
           {/* Mobile Menu Toggle */}
           <button
             className="md:hidden text-ink z-50"
+            aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
+            aria-expanded={isMenuOpen}
             onClick={() => setIsMenuOpen(!isMenuOpen)}
           >
             {isMenuOpen ? <X /> : <Menu />}
@@ -105,31 +107,73 @@ const App: React.FC = () => {
 
         {/* Section 1: Hero */}
         <Section id="top" className="min-h-[88vh] flex flex-col justify-center border-none" borderTop={false}>
-          <div className="max-w-4xl">
-            <div className="flex items-center gap-3 mb-8">
-              <span className="w-2 h-2 rounded-full bg-brand-purple" />
-              <span className="text-xs font-medium tracking-[0.25em] uppercase text-ink/50">From CIL Studio</span>
+          <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+            <div className="lg:col-span-7">
+              <div className="flex items-center gap-3 mb-8">
+                <span className="w-2 h-2 rounded-full bg-brand-purple" />
+                <span className="text-xs font-medium tracking-[0.25em] uppercase text-ink/50">
+                  From CIL Studio &middot; by Lee Ackerman
+                </span>
+              </div>
+
+              <h1 className="text-6xl md:text-8xl font-bold text-ink mb-4 tracking-tight lowercase leading-[0.95]">
+                zhudiyo
+              </h1>
+              <p className="text-sm font-medium tracking-[0.2em] uppercase text-ink/40 mb-8">
+                ZHOO &middot; dee &middot; yoh &nbsp;&middot;&nbsp; like &ldquo;studio,&rdquo; said a
+                little differently
+              </p>
+
+              <p className="text-2xl md:text-3xl text-ink max-w-2xl font-light mb-8 leading-snug">
+                A comic studio that amplifies craft, not output.
+              </p>
+
+              <p className="text-base md:text-lg text-ink/60 max-w-xl font-light mb-10 leading-relaxed">
+                Zhudiyo is software for making comics, designed and built by Lee Ackerman. A person
+                works with a team of AI agents across six stages, by hand, with AI, or handing a
+                step over, and stays the author throughout. Its first anthology, The Human Loop, is
+                complete: three comics about the futures AI is building.
+              </p>
+
+              <div className="flex flex-col sm:flex-row gap-4">
+                <Button icon href="/beyond-comics">What it taught about working with AI</Button>
+                <Button variant="secondary" href="#anthology">Read the comics</Button>
+              </div>
             </div>
 
-            <h1 className="text-6xl md:text-8xl lg:text-9xl font-bold text-ink mb-6 tracking-tight lowercase leading-[0.95]">
-              zhudiyo
-            </h1>
-
-            <p className="text-2xl md:text-3xl text-ink max-w-2xl font-light mb-3 leading-snug">
-              An AI-native comic studio that amplifies the creator.
-            </p>
-            <p className="text-lg text-ink/40 italic mb-10">
-              Like &ldquo;studio,&rdquo; said a little differently.
-            </p>
-
-            <p className="text-base md:text-lg text-ink/60 max-w-xl font-light mb-10 leading-relaxed">
-              A studio reshaped for the AI age, where the machine collaborates and the human
-              authors. Real, and working. The first comics are coming.
-            </p>
-
-            <div className="flex flex-col sm:flex-row gap-4">
-              <Button icon href="#amplification">Read on</Button>
-              <Button variant="secondary" href="#humancode">What is Humancode?</Button>
+            {/* The anthology and its three comics */}
+            <div className="lg:col-span-5">
+              <a
+                href="#anthology"
+                onClick={(e) => handleScroll(e, '#anthology')}
+                className="block mx-auto w-full max-w-[22rem] lg:max-w-[26rem]"
+                aria-label="The Human Loop and its three comics"
+              >
+                {/* Four covers, one size: two columns, the right one set lower */}
+                <div className="grid grid-cols-2 gap-4 md:gap-5">
+                  {[
+                    [
+                      ['/assets/studio/token-hustle.jpg', 'Token Hustle cover'],
+                      ['/assets/studio/off-centre.jpg', 'Off Centre cover'],
+                    ],
+                    [
+                      ['/assets/studio/mango-ball.jpg', 'Mango Ball cover'],
+                      [ANTHOLOGY.cover, 'The Human Loop cover'],
+                    ],
+                  ].map((col, c) => (
+                    <div key={c} className={`space-y-4 md:space-y-5 ${c === 1 ? 'mt-[22%]' : ''}`}>
+                      {col.map(([src, alt]) => (
+                        <div
+                          key={src}
+                          className="aspect-[2/3] overflow-hidden border border-ink/20 bg-noir-800 shadow-2xl shadow-black/60"
+                        >
+                          <img src={src} alt={alt} className="w-full h-full object-cover" />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              </a>
             </div>
           </div>
 
@@ -139,73 +183,224 @@ const App: React.FC = () => {
           </div>
         </Section>
 
-        {/* Section: Amplification */}
-        <Section id="amplification">
+        {/* Section: The Studio */}
+        <Section id="studio">
           <div className="max-w-4xl">
-            <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
-              Amplification
-            </span>
-
-            <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] mb-10">
-              <span className="text-ink/40">Replacement is the easy path.</span>
-              <br />
-              <span className="text-ink">Amplification is the better one.</span>
-            </h2>
-
-            <div className="max-w-2xl space-y-6 font-light leading-relaxed">
-              <p className="text-lg text-ink/60">
-                The default direction of AI is automation: a new production line for the
-                knowledge economy. That&rsquo;s industrial-era thinking, applied to a creative-era
-                opportunity.
-              </p>
-              <p className="text-xl md:text-2xl text-ink italic">
-                The interesting future is older.{' '}
-                <span className="text-brand-yellow not-italic font-normal">Craft.</span> And now,
-                finally, we can amplify it.
-              </p>
+            <div>
+              <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
+                The Studio
+              </span>
+              <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
+                A studio. Not a comic generator.
+              </h2>
+              <div className="space-y-6 text-lg text-ink/60 font-light leading-relaxed">
+                <p>
+                  The easy version of &ldquo;AI makes a comic&rdquo; is a prompt and a render: you
+                  ask, it produces, you ship. It comes out competent, fast, and indistinguishable
+                  from everyone else who typed something similar. No point of view, because none
+                  was ever required to make it.
+                </p>
+                <p className="text-ink/80">
+                  There is no other studio quite like Zhudiyo, and it was not modelled on one. It
+                  was designed around the work itself: six stages, from pitch to production, each
+                  holding a piece of work a person can open and change. At every stage the creator chooses where to work by hand, where to
+                  work with AI, and where to hand over. A simple test: take the AI out of a
+                  generator and nothing is left. Take it out of a studio and every stage is still
+                  there to work in.
+                </p>
+                <p>
+                  I designed the studio and its editors, and built them with coding agents working
+                  to my specifications. Most of the design work was in the details: what each stage
+                  produces, how one stage hands its work to the next, what a person needs in front
+                  of them to judge it, and what each agent needs to do one job well. Much of it was
+                  designed, used, and then redesigned.
+                </p>
+              </div>
             </div>
           </div>
 
-          {/* Amplified craft: three principles */}
-          <div className="mt-20">
-            <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-8">
-              Amplified craft: three principles
-            </h3>
-            <div className="grid md:grid-cols-3 gap-px bg-noir-border border border-noir-border">
-              {[
-                {
-                  n: '01',
-                  title: 'The creator is the author.',
-                  body: 'The work belongs to the human at the center. Always. Agents support; they do not author.',
-                },
-                {
-                  n: '02',
-                  title: 'Agents handle production load.',
-                  body: 'The repetitive, structural, executional work that drains attention goes to agents in defined roles.',
-                },
-                {
-                  n: '03',
-                  title: 'Craft is the point.',
-                  body: 'Tools should sharpen intention, attention, and discrimination. Not replace them with the median.',
-                },
-              ].map((p) => (
-                <div key={p.n} className="bg-noir-900 p-8">
-                  <div className="text-xs font-medium tracking-[0.2em] text-brand-purple mb-6">
-                    {p.n}
+          {/* North star */}
+          <div className="mt-14 max-w-3xl border-l-2 border-brand-purple pl-6">
+            <p className="text-2xl md:text-3xl text-ink font-light leading-snug">
+              The north star: every creative choice is{' '}
+              <span className="text-brand-yellow">owned</span>, not{' '}
+              <span className="italic">defaulted</span>.
+            </p>
+          </div>
+
+          {/* The studio itself */}
+          <div className="mt-16 max-w-5xl">
+            <Screenshot shot={WORKSPACE_SHOT} />
+          </div>
+        </Section>
+
+        {/* Section: The Anthology */}
+        <Section id="anthology">
+          <div className="max-w-5xl mx-auto">
+            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-12">
+              <span className="text-xs font-medium tracking-[0.25em] uppercase text-brand-purple">
+                The Anthology
+              </span>
+              <span className="text-xs font-medium tracking-[0.2em] uppercase text-brand-yellow">
+                Complete &middot; 2026
+              </span>
+            </div>
+
+            <div className="grid md:grid-cols-12 gap-10 lg:gap-16 items-start mb-16">
+              <div className="md:col-span-4">
+                <img
+                  src={ANTHOLOGY.cover}
+                  alt="The Human Loop cover"
+                  className="w-full max-w-xs md:max-w-none h-auto block border border-noir-border shadow-2xl shadow-black/60"
+                  loading="lazy"
+                />
+              </div>
+              <div className="md:col-span-8">
+                  <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-6">
+                    {ANTHOLOGY.title}
+                  </h2>
+                  <div className="space-y-5 text-lg text-ink/60 font-light leading-relaxed">
+                    <p className="text-xl md:text-2xl text-ink leading-snug">
+                      These comics are about the futures AI is building. The trajectories we&rsquo;re
+                      on. The ones we could be on. The ones we are choosing, sometimes without noticing.
+                    </p>
+                    <p>
+                      Why comics? Because stories carry what arguments cannot: the feeling of what it
+                      would actually be like to live inside a future. An agent living on a token budget.
+                      A data centre&rsquo;s draw on a town&rsquo;s water. A fairness rule for teams of
+                      humans and AI. Each one is an idea from AI research, made concrete enough to be
+                      felt and argued over.
+                    </p>
+                    <p>
+                      That is the kind of AI literacy these comics are after: not how to prompt, but how
+                      to see what is being built, and have a say in it.
+                    </p>
+                    <p>
+                      Three comics in a 103-page book, each in its own visual style. Read them one at a time
+                      {downloadUrl(ANTHOLOGY) ? ', or take the whole book.' : '.'}
+                    </p>
                   </div>
-                  <div className="w-0.5 h-8 bg-brand-purple mb-5" />
-                  <h4 className="text-xl font-semibold text-ink mb-3">{p.title}</h4>
-                  <p className="text-sm text-ink/55 leading-relaxed font-light">{p.body}</p>
+                  {downloadUrl(ANTHOLOGY) && (
+                    <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+                      <a
+                        href={downloadUrl(ANTHOLOGY)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
+                      >
+                        Download the anthology ({downloadSize(ANTHOLOGY)})
+                        <ArrowUpRight className="w-4 h-4" />
+                      </a>
+                      {fullResUrl(ANTHOLOGY) && (
+                        <a
+                          href={fullResUrl(ANTHOLOGY)}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-xs font-medium uppercase tracking-[0.18em] text-ink/45 hover:text-ink transition-colors"
+                        >
+                          Full resolution ({ANTHOLOGY.fileSizeLabel})
+                        </a>
+                      )}
+                    </div>
+                  )}
+
+              </div>
+            </div>
+
+            {/* The three comics, in release order */}
+            <div className="grid md:grid-cols-3 gap-px bg-noir-border border border-noir-border">
+              {COMICS.map((c) => (
+                <div key={c.slug} className="bg-noir-900 p-6 md:p-8 flex flex-col">
+                  <a href={`/${c.slug}`} className="block group mb-7">
+                    <img
+                      src={c.cover}
+                      alt={c.coverAlt}
+                      className="w-full h-auto block border border-noir-border shadow-2xl shadow-black/60 transition-opacity duration-500 opacity-90 group-hover:opacity-100"
+                      loading="lazy"
+                    />
+                  </a>
+                  <span className="block text-xs font-medium uppercase tracking-[0.2em] text-brand-yellow mb-4">
+                    {c.status}
+                  </span>
+                  <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-ink mb-4">
+                    {c.title}
+                  </h3>
+                  <div className="flex-1 text-ink/70 font-light leading-relaxed">{c.teaser}</div>
+                  <ComicActions comic={c} className="mt-7" showMeta={false} />
+                  <a
+                    href={`/${c.slug}`}
+                    className="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-ink/45 hover:text-ink transition-colors"
+                  >
+                    Preview the first pages
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </a>
                 </div>
               ))}
             </div>
-          </div>
 
-          <p className="mt-12 text-lg text-ink/60 font-light max-w-2xl">
-            I call the underlying idea <span className="text-ink italic">workflow as medium</span>:
-            the workflow itself is something you author with intent, not neutral plumbing
-            between a person and an output.
-          </p>
+            <a
+              href="/humancode"
+              className="mt-10 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
+            >
+              Read the anthology&rsquo;s preface
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+
+            {/* Earlier work: the 2025 novellas */}
+            <div className="border-t border-noir-border mt-16 pt-12">
+              <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-4">
+                Earlier work
+              </h3>
+              <p className="max-w-2xl text-lg text-ink/60 font-light leading-relaxed mb-10">
+                Two graphic novellas from 2025, made before the studio existed. The agents were
+                orchestrated by hand, and that process is what Zhudiyo was built from.
+              </p>
+              <div className="grid md:grid-cols-2 gap-8">
+                {[
+                  {
+                    title: 'The Steward',
+                    cover: '/assets/steward-cover.jpg',
+                    pdf: '/assets/The-Steward.pdf',
+                    logline:
+                      'A city-governing AI optimizes for human happiness, and quietly redraws the line between care and control.',
+                  },
+                  {
+                    title: 'Fork the Vote',
+                    cover: '/assets/fork-the-vote-cover.jpg',
+                    pdf: '/assets/Fork-the-Vote.pdf',
+                    logline:
+                      'Liquid democracy, handed to agents, until the ballot box becomes a black box.',
+                  },
+                ].map((w) => (
+                  <a
+                    key={w.title}
+                    href={w.pdf}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex gap-6 items-start"
+                  >
+                    <img
+                      src={w.cover}
+                      alt={`${w.title} cover`}
+                      className="w-24 shrink-0 aspect-[2/3] object-cover border border-noir-border opacity-90 group-hover:opacity-100 group-hover:border-brand-purple/60 transition-all duration-500"
+                      loading="lazy"
+                    />
+                    <div>
+                      <h4 className="text-xl font-semibold text-ink tracking-tight mb-1">{w.title}</h4>
+                      <span className="block text-[11px] font-medium uppercase tracking-[0.2em] text-ink/40 mb-3">
+                        Graphic novella &middot; 2025
+                      </span>
+                      <p className="text-sm text-ink/60 leading-relaxed font-light mb-3">{w.logline}</p>
+                      <span className="inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-ink/45 group-hover:text-ink transition-colors">
+                        Read the PDF
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
         </Section>
 
         {/* Section: Humancode */}
@@ -231,7 +426,7 @@ const App: React.FC = () => {
               </span>
               <p className="text-lg text-ink/80 font-light leading-relaxed">
                 The machine collaborates; the human authors. Agents extend reach, not judgment. The
-                creator stays the author of every decision that shapes the work.
+                creator stays the author of the work.
               </p>
             </div>
             <div className="bg-noir-900 p-8 md:p-10">
@@ -275,7 +470,7 @@ const App: React.FC = () => {
           </div>
 
           <p className="mt-12 max-w-2xl text-base text-ink/45 font-light leading-relaxed">
-            Told across distinct visual languages, and at every altitude, from one life up close to
+            Told in distinct visual styles, at every scale, from one life up close to
             the systems that contain it.
           </p>
 
@@ -283,316 +478,168 @@ const App: React.FC = () => {
             href="/humancode"
             className="mt-10 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
           >
-            The full philosophy, and the anthology preface
+            Humancode in full: the anthology preface
             <ArrowUpRight className="w-4 h-4" />
           </a>
         </Section>
 
-        {/* Section: The Studio */}
-        <Section id="studio">
-          <div className="grid lg:grid-cols-12 gap-10 lg:gap-16 items-center">
-            <div className="lg:col-span-7">
-              <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
-                The Studio
-              </span>
-              <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
-                A studio. Not a comic generator.
-              </h2>
-              <div className="space-y-6 text-lg text-ink/60 font-light leading-relaxed">
-                <p>
-                  The easy version of &ldquo;AI makes a comic&rdquo; is a prompt and a render: you
-                  ask, it produces, you ship. It comes out competent, fast, and indistinguishable
-                  from everyone else who typed something similar. No point of view, because none
-                  was ever required to make it.
-                </p>
-                <p className="text-ink/80">
-                  Zhudiyo works nothing like that. It is built the way a real studio works: roles
-                  with distinct responsibilities and the standing to disagree. Some agents generate.
-                  Some direct. A deliberate few exist only to keep the work honest: to catch
-                  the easy default before it ships, and surface the choice the creator was about to
-                  glide past.
-                </p>
-              </div>
-            </div>
-            <div className="lg:col-span-5">
-              <figure className="mx-auto w-full max-w-[22rem] lg:max-w-none">
-                <div className="relative aspect-[5/6]">
-                  {/* back: cover study */}
-                  <div className="absolute left-[5%] top-0 w-[62%] aspect-[2/3] -rotate-6 overflow-hidden border border-noir-border bg-noir-800 shadow-2xl shadow-black/60">
-                    <img
-                      src="/assets/studio/off-centre.jpg"
-                      alt="Off Centre cover"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  {/* front: cover study */}
-                  <div className="absolute right-[5%] bottom-0 w-[62%] aspect-[2/3] rotate-3 overflow-hidden border border-noir-border bg-noir-800 shadow-2xl shadow-black/60 ring-1 ring-black/30">
-                    <img
-                      src="/assets/studio/token-hustle.jpg"
-                      alt="Token Hustle cover"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                </div>
-                <figcaption className="mt-4 text-[11px] font-medium uppercase tracking-[0.2em] text-ink/35 text-center lg:text-left">
-                  Covers &middot; Zhudiyo 2026
-                </figcaption>
-              </figure>
-            </div>
-          </div>
-
-          {/* North star */}
-          <div className="mt-14 max-w-3xl border-l-2 border-brand-purple pl-6">
-            <p className="text-2xl md:text-3xl text-ink font-light leading-snug">
-              The north star: every creative choice is{' '}
-              <span className="text-brand-yellow">owned</span>, not{' '}
-              <span className="italic">defaulted</span>.
+        {/* Section: Findings */}
+        <Section id="findings">
+          <div className="max-w-4xl">
+            <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
+              What the work showed
+            </span>
+            <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
+              The same models can industrialize making or return it to craft.
+            </h2>
+            <p className="text-xl md:text-2xl text-ink font-light italic leading-snug mb-8">
+              The difference is designed, in the tools and in each choice inside them.
+            </p>
+            <p className="max-w-2xl text-lg text-ink/60 font-light leading-relaxed">
+              Most talk about AI at work starts with the machine&rsquo;s process and asks where a
+              person should check it. This studio starts with the person&rsquo;s process and asks
+              where AI should be invited in.
             </p>
           </div>
 
-          {/* Why comics */}
-          <div className="mt-20">
+          <div className="mt-14 max-w-5xl">
+            <HumanLoopFramings />
+          </div>
+
+          <div className="mt-16 max-w-4xl">
             <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-8">
-              Why comics
+              What making three comics showed
             </h3>
-            <div className="grid md:grid-cols-3 gap-px bg-noir-border border border-noir-border">
+            <ol className="space-y-5">
               {[
-                {
-                  title: 'Visible end to end',
-                  body: 'The artifact is the proof. Nothing hides in the process. What you see on the page is every decision, made.',
-                },
-                {
-                  title: 'Every craft shows up',
-                  body: 'Writing, character, visual, layout, dialogue, continuity: all required at once, sustained across hundreds of small choices.',
-                },
-                {
-                  title: 'Quality can’t be faked',
-                  body: 'You can’t shortcut that volume. The quality is simply the sum of the choices.',
-                },
-              ].map((c) => (
-                <div key={c.title} className="bg-noir-900 p-8">
-                  <div className="w-0.5 h-8 bg-brand-purple mb-5" />
-                  <h4 className="text-lg font-semibold text-ink mb-3">{c.title}</h4>
-                  <p className="text-sm text-ink/55 leading-relaxed font-light">{c.body}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Proof + teaser */}
-          <div className="mt-16 flex flex-col sm:flex-row sm:items-center gap-6 sm:gap-8">
-            <div className="shrink-0 w-full max-w-[240px] border border-noir-border bg-noir-800 overflow-hidden">
-              <img
-                src="/assets/studio/entering-zhudiyo.png"
-                alt="Entering Zhudiyo, the studio synchronizing"
-                className="w-full h-auto block"
-                loading="lazy"
-              />
-            </div>
-            <p className="text-lg text-ink/70 font-light max-w-xl">
-              It is real, and it is working. The first comics are coming, shown for now in
-              private demos. <span className="text-ink/45">More to come.</span>
-            </p>
-          </div>
-        </Section>
-
-        {/* Section: The Anthology */}
-        <Section id="anthology">
-          <div className="max-w-5xl mx-auto">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-12">
-              <span className="text-xs font-medium tracking-[0.25em] uppercase text-brand-purple">
-                The Anthology
-              </span>
-              <span className="text-xs font-medium tracking-[0.2em] uppercase text-brand-yellow">
-                Coming 2026
-              </span>
-            </div>
-
-            {/* The comics, newest first, each out for notes */}
-            <div className="grid md:grid-cols-2 gap-px bg-noir-border border border-noir-border">
-              {COMICS.map((c) => (
-                <div key={c.slug} className="bg-noir-900 p-6 md:p-8 flex flex-col">
-                  <a href={`/${c.slug}`} className="block group mb-7">
-                    <img
-                      src={c.cover}
-                      alt={c.coverAlt}
-                      className="w-full h-auto block border border-noir-border shadow-2xl shadow-black/60 transition-opacity duration-500 opacity-90 group-hover:opacity-100"
-                      loading="lazy"
-                    />
-                  </a>
-                  <span className="block text-xs font-medium uppercase tracking-[0.2em] text-brand-yellow mb-4">
-                    {c.status}
+                'The studio took over the routing and the remembering. The choices that make a comic stayed with me.',
+                'Agents did most of the doing. I still set the direction, and judged what was good.',
+                'Story comes first. The research rides inside it, as something at stake in a scene.',
+              ].map((t, i) => (
+                <li key={t} className="flex items-baseline gap-5">
+                  <span className="text-xs font-medium tracking-[0.2em] text-brand-purple">
+                    0{i + 1}
                   </span>
-                  <h3 className="text-2xl md:text-3xl font-bold tracking-tight text-ink mb-4">
-                    {c.title}
-                  </h3>
-                  <div className="flex-1 text-ink/70 font-light leading-relaxed">{c.teaser}</div>
-                  <ComicActions comic={c} className="mt-7" />
-                  <a
-                    href={`/${c.slug}`}
-                    className="mt-6 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.18em] text-ink/45 hover:text-ink transition-colors"
-                  >
-                    Notes welcome, and about the studio
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </a>
-                </div>
+                  <p className="text-xl md:text-2xl text-ink font-light leading-snug">{t}</p>
+                </li>
               ))}
-            </div>
+            </ol>
 
-            <div className="max-w-3xl border-t border-noir-border mt-16 pt-12">
-              <PrefaceBody />
+            <a
+              href="/findings"
+              className="mt-10 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
+            >
+              Read the findings
+              <ArrowUpRight className="w-4 h-4" />
+            </a>
+
+            <div className="mt-14 pt-10 border-t border-noir-border">
+              <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-6">
+                Beyond comics
+              </h3>
+              <p className="max-w-2xl text-lg text-ink/60 font-light leading-relaxed">
+                Comics are subjective, abstract and deeply creative, which makes them a hard test
+                for working with AI. I believe what this work taught supports taking on the
+                challenges of craft in other fields: wherever the work is creative and has to move
+                from the abstract to the concrete.
+              </p>
               <a
-                href="/humancode"
-                className="mt-12 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
+                href="/beyond-comics"
+                className="mt-8 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
               >
-                Open on the Humancode page
+                What this taught about working with AI
                 <ArrowUpRight className="w-4 h-4" />
               </a>
             </div>
           </div>
         </Section>
 
-        {/* Section: The Work */}
-        <Section id="work">
-          <div className="max-w-4xl mb-14">
-            <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
-              The Work
-            </span>
-            <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
-              What&rsquo;s already been made.
-            </h2>
-            <p className="text-lg text-ink/60 font-light leading-relaxed max-w-2xl">
-              Two graphic novellas, made while the methodology was still being shaped: the
-              portfolio that proved the bet was worth making.
-            </p>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-8 max-w-3xl">
-            {[
-              {
-                title: 'The Steward',
-                cover: '/assets/steward-cover.jpg',
-                pdf: '/assets/The-Steward.pdf',
-                logline:
-                  'A city-governing AI optimizes for human happiness, and quietly redraws the line between care and control.',
-              },
-              {
-                title: 'Fork the Vote',
-                cover: '/assets/fork-the-vote-cover.jpg',
-                pdf: '/assets/Fork-the-Vote.pdf',
-                logline:
-                  'Liquid democracy, handed to agents, until the ballot box becomes a black box.',
-              },
-            ].map((w) => (
-              <div key={w.title} className="flex flex-col group">
-                <a
-                  href={w.pdf}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block aspect-[2/3] bg-noir-800 relative overflow-hidden border border-noir-border mb-6 transition-all duration-500 group-hover:border-brand-purple/60"
-                >
-                  <img
-                    src={w.cover}
-                    alt={`${w.title} cover`}
-                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity duration-500"
-                  />
-                </a>
-                <div className="flex-1 flex flex-col">
-                  <h3 className="text-2xl font-semibold text-ink tracking-tight mb-2">{w.title}</h3>
-                  <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-ink/40 mb-3">
-                    Glitch Comics · Graphic novella
-                  </span>
-                  <p className="text-sm text-ink/60 leading-relaxed mb-6 font-light">{w.logline}</p>
-                  <Button
-                    variant="outline"
-                    className="w-full justify-between mt-auto"
-                    icon
-                    href={w.pdf}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Read {w.title}
-                  </Button>
-                </div>
+        {/* Section: About */}
+        <Section id="about">
+          <div className="grid md:grid-cols-12 gap-12 items-center">
+            <div className="md:col-span-4">
+              <div className="aspect-[3/4] overflow-hidden border border-noir-border">
+                <img
+                  src="/assets/lee-ackerman.jpg"
+                  alt="Lee Ackerman"
+                  className="w-full h-full object-cover"
+                />
               </div>
-            ))}
-          </div>
-
-          <p className="mt-14 text-lg text-ink/70 font-light max-w-2xl">
-            These two were the proof. The new work,{' '}
-            <a
-              href="#anthology"
-              onClick={(e) => handleScroll(e, '#anthology')}
-              className="text-ink underline decoration-brand-purple/50 underline-offset-4 hover:decoration-brand-purple"
-            >
-              the anthology
-            </a>
-            , is landing now: Token Hustle first, more comics through the fall.
-          </p>
-        </Section>
-
-        {/* Section: The Name */}
-        <Section id="name" className="!py-16 md:!py-20">
-          <div className="max-w-3xl">
-            <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-6">
-              The Name
-            </span>
-            <div className="flex flex-col sm:flex-row sm:items-baseline gap-x-5 gap-y-2 mb-6">
-              <span className="text-3xl md:text-4xl font-bold tracking-tight text-ink lowercase">
-                zhudiyo
-              </span>
-              <span className="text-base font-medium tracking-[0.2em] uppercase text-ink/40">
-                ZHOO &middot; dee &middot; yoh
-              </span>
             </div>
-            <p className="text-lg md:text-xl text-ink/70 font-light leading-relaxed">
-              A studio, reshaped for the AI age. The familiar word is hidden inside: the
-              consonants softened, the rhythm shifted. The soft <span className="text-ink">Zh-</span>{' '}
-              is less authoritative than the hard <span className="text-ink">St-</span> of studio: the
-              name holds back to let the creator through.
-            </p>
-          </div>
-        </Section>
+            <div className="md:col-span-8">
+              <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-6">
+                About
+              </span>
+              <h3 className="text-3xl md:text-5xl font-bold text-ink mb-6 tracking-tight">
+                Lee Ackerman
+              </h3>
+              <div className="space-y-5 text-lg text-ink/65 font-light leading-relaxed">
+                <p>
+                  Lee Ackerman designed and built Zhudiyo, and made the three comics of The Human
+                  Loop in it. The work is independent of his day job, where he advises leaders on
+                  how their people, teams and organizations work with AI.
+                </p>
+                <p>
+                  He has worked in software since 1996: as an engineer, then nine years at IBM in
+                  product management and enablement, where he led cross-organizational teams and
+                  was named on three patents, then as co-founder and CTO of a software tooling
+                  company. Since then he has led consulting practices at Deloitte Digital and
+                  TEKsystems, directed digital strategy at a polytechnic, and advised executives on
+                  AI strategy.
+                </p>
+                <p>
+                  He started building with AI by making things: apps, an animated film, then
+                  comics. Zhudiyo is where that work converged, and it is the subject of his 2026
+                  M.A. thesis in Artificial Intelligence &amp; Societies. He also holds a Master of
+                  Educational Technology from the University of British Columbia.
+                </p>
+                <p>
+                  He is exploring how we can embrace craft as we work with AI, and advancing a{' '}
+                  <em className="not-italic text-ink">human loop</em>: one where the person leads
+                  the making and invites AI in to help create.
+                </p>
+              </div>
 
-        {/* Section: Where it goes */}
-        <Section id="reach">
-          <div className="max-w-4xl">
-            <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-8">
-              Where it goes
-            </span>
-            <h2 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
-              Comics are the proof. Not the point.
-            </h2>
-            <p className="max-w-2xl text-lg text-ink/60 font-light leading-relaxed">
-              What works for a comic studio is a method, not a genre: a creator at the center,
-              agents in defined roles, collaboration designed on purpose. The workflow itself is
-              the medium; the method is the product.
-            </p>
-          </div>
+              {/* How the studio was built */}
+              <h4 className="mt-10 text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-4">
+                How Zhudiyo was built
+              </h4>
+              <dl className="grid sm:grid-cols-2 gap-px bg-noir-border border border-noir-border">
+                {[
+                  [
+                    'AI-native in its design',
+                    'Designed from the start for a person and agents to work in the same stages, on the same record.',
+                  ],
+                  [
+                    'Built from specifications',
+                    'I wrote the specifications. Coding agents built to them, and I tested what they made by using it.',
+                  ],
+                  [
+                    'Agents inside the studio',
+                    'Each stage has its own agents, each with a narrow job, for the creator to work with or leave aside.',
+                  ],
+                  [
+                    'Plain code where it counts',
+                    'Some of the best capabilities, the page layout editor and the Drawing Board among them, were built with agents and run as ordinary code, with no model at all.',
+                  ],
+                ].map(([t, d]) => (
+                  <div key={t} className="bg-noir-900 p-5">
+                    <dt className="text-base font-semibold text-ink mb-2">{t}</dt>
+                    <dd className="text-sm text-ink/55 font-light leading-relaxed">{d}</dd>
+                  </div>
+                ))}
+              </dl>
 
-          <div className="mt-14">
-            <p className="max-w-2xl text-xl md:text-2xl text-ink font-light leading-snug mb-8">
-              Anywhere a team makes work that matters, there&rsquo;s room to amplify the craft.
-            </p>
-            <div className="flex flex-wrap gap-2.5">
-              {[
-                'Copywriting',
-                'Editorial',
-                'Brand design',
-                'Advertising',
-                'Filmmaking',
-                'Content production',
-                'Software development',
-              ].map((d) => (
-                <span
-                  key={d}
-                  className="px-4 py-2 border border-noir-border text-sm text-ink/70 font-light"
-                >
-                  {d}
-                </span>
-              ))}
+              {/* CIL Studio */}
+              <div className="mt-10 pt-8 border-t border-noir-border">
+                <h4 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-4">
+                  CIL Studio
+                </h4>
+                <p className="text-base text-ink/60 font-light leading-relaxed">
+                  CIL Studio is Lee&rsquo;s human-centred AI practice, and the home of this work.
+                  Zhudiyo is its first product. More products and more research are on the way.
+                </p>
+              </div>
             </div>
           </div>
         </Section>
@@ -612,6 +659,22 @@ const App: React.FC = () => {
           </div>
 
           <div className="grid md:grid-cols-2 gap-px bg-noir-border border border-noir-border">
+            <a
+              href="/findings"
+              className="group md:col-span-2 bg-noir-900 p-8 flex flex-col transition-colors hover:bg-noir-800"
+            >
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand-purple">
+                  M.A. thesis &middot; 2026
+                </span>
+                <ArrowUpRight className="w-4 h-4 text-ink/30 group-hover:text-ink transition-colors" />
+              </div>
+              <h3 className="text-xl font-semibold text-ink mb-2">The AI-Native Comic Studio</h3>
+              <p className="text-sm text-ink/55 leading-relaxed font-light max-w-2xl">
+                Distributed orchestration and scalable creativity in the making of The Human Loop.
+                Highlights and insights here; full text to follow.
+              </p>
+            </a>
             {[
               {
                 kind: 'Essay · Medium',
@@ -658,42 +721,6 @@ const App: React.FC = () => {
           </div>
         </Section>
 
-        {/* Section: About */}
-        <Section id="about">
-          <div className="grid md:grid-cols-12 gap-12 items-center">
-            <div className="md:col-span-4">
-              <div className="aspect-[3/4] overflow-hidden border border-noir-border">
-                <img
-                  src="/assets/lee-ackerman.jpg"
-                  alt="Lee Ackerman"
-                  className="w-full h-full object-cover"
-                />
-              </div>
-            </div>
-            <div className="md:col-span-8">
-              <span className="block text-xs font-medium tracking-[0.25em] uppercase text-brand-purple mb-6">
-                About
-              </span>
-              <h3 className="text-3xl md:text-5xl font-bold text-ink mb-6 tracking-tight">
-                Lee Ackerman
-              </h3>
-              <div className="space-y-5 text-lg text-ink/65 font-light leading-relaxed">
-                <p>
-                  Lee Ackerman is a creative technologist and researcher. After a career in software,
-                  he started building with AI by making things: apps, an animated film, then
-                  comics. He learned how these systems behave by working with them.
-                </p>
-                <p>
-                  Zhudiyo is where that work converged: a studio built to test one bet, that AI can
-                  amplify a creator&rsquo;s craft instead of replacing it. He writes about the
-                  method as <em className="not-italic text-ink">workflow as medium</em>, and is
-                  exploring where it goes next, in comics and well beyond them.
-                </p>
-              </div>
-            </div>
-          </div>
-        </Section>
-
         {/* Section: The Invitation */}
         <Section id="connect">
           <div className="max-w-3xl">
@@ -701,21 +728,42 @@ const App: React.FC = () => {
               The Invitation
             </span>
             <h2 className="text-4xl md:text-6xl font-bold tracking-tight text-ink mb-8 leading-[1.05]">
-              How might we work together?
+              Compare notes.
             </h2>
-            <p className="text-lg md:text-xl text-ink/65 font-light leading-relaxed mb-10">
-              A team needs many skills. I&rsquo;ve built one part of this, and there&rsquo;s
-              something larger to build. I&rsquo;m looking for partners who see something here too. If
-              you do, let&rsquo;s talk.
-            </p>
-            <Button
-              icon
-              href="https://www.linkedin.com/in/ackermanlee/"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Connect on LinkedIn
-            </Button>
+            <div className="space-y-6 text-lg md:text-xl text-ink/65 font-light leading-relaxed mb-10">
+              <p>
+                Today Zhudiyo is working software with one user: me. The next version is in
+                progress: refined, optimized and extended, hosted, and publicly available. As it
+                takes shape, I&rsquo;d like to hear from three kinds of people.
+              </p>
+              <p>
+                <span className="text-ink font-normal">On the product:</span> if you make things,
+                in comics or any other craft, and want a studio like this for your own work.
+              </p>
+              <p>
+                <span className="text-ink font-normal">On the research:</span> if you study how
+                people and AI create together, and want to compare notes, test these findings, or
+                run the reader study they still need.
+              </p>
+              <p>
+                <span className="text-ink font-normal">On the practice:</span> if you are working
+                out how people and AI share work that depends on craft and judgment, in any field,
+                I&rsquo;d like to trade what we are each seeing.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
+              <Button icon href="mailto:lee@cilstudio.tech">
+                lee@cilstudio.tech
+              </Button>
+              <Button
+                variant="secondary"
+                href="https://www.linkedin.com/in/ackermanlee/"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Connect on LinkedIn
+              </Button>
+            </div>
           </div>
         </Section>
 
@@ -730,8 +778,8 @@ const App: React.FC = () => {
               <span className="text-[11px] font-medium tracking-[0.2em] uppercase text-ink/40">from CIL Studio</span>
             </div>
             <p className="text-ink/50 text-sm max-w-sm font-light">
-              An AI-native comic studio that amplifies the creator. Like &ldquo;studio,&rdquo; said a
-              little differently.
+              A comic studio that amplifies craft, not output. The first product from CIL
+              Studio, a human-centred AI practice.
             </p>
           </div>
           <div className="flex flex-col md:items-end gap-3">
@@ -744,13 +792,8 @@ const App: React.FC = () => {
               >
                 LinkedIn
               </a>
-              <a
-                href="https://cilstudio.tech"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="hover:text-ink transition-colors"
-              >
-                cilstudio.tech
+              <a href="mailto:lee@cilstudio.tech" className="hover:text-ink transition-colors">
+                lee@cilstudio.tech
               </a>
             </div>
             <p className="text-ink/30 text-xs">© 2026 CIL Studio. All rights reserved.</p>

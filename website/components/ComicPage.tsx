@@ -1,83 +1,81 @@
 import React, { useEffect } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { Button } from './ui/Button';
-import { Comic, downloadUrl, notesMailto, readUrl } from '../data/comics';
+import {
+  Comic,
+  discussMailto,
+  downloadSize,
+  downloadUrl,
+  fullResUrl,
+} from '../data/comics';
+import { SamplePages } from './SamplePages';
 
-/** Read in Drive, or pull the file down, plus the position-in-the-anthology line. */
-export const ComicActions: React.FC<{ comic: Comic; className?: string }> = ({
-  comic,
-  className = '',
-}) => (
-  <div className={className}>
-    <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-      <Button
-        icon
-        className="shrink-0 whitespace-nowrap"
-        href={readUrl(comic)}
-        target="_blank"
-        rel="noopener noreferrer"
-      >
-        Read {comic.title}
-      </Button>
-      <a
-        href={downloadUrl(comic)}
-        target="_blank"
-        rel="noopener noreferrer"
-        className="text-xs font-medium uppercase tracking-[0.18em] text-ink/45 hover:text-ink transition-colors"
-      >
-        Download the PDF{comic.fileSizeLabel ? ` (${comic.fileSizeLabel})` : ''}
-      </a>
-    </div>
-    <p className="mt-5 text-sm text-ink/45 font-light">{comic.meta}</p>
-  </div>
-);
-
-/** What I'm asking readers for. */
-const ComicNotes: React.FC<{ comic: Comic }> = ({ comic }) => (
-  <div>
-    <h2 className="text-3xl md:text-4xl font-bold tracking-tight text-ink mb-6">Notes welcome</h2>
-    <p className="text-xl md:text-2xl text-ink font-light leading-relaxed">{comic.notesIntro}</p>
-
-    <div className="mt-10 space-y-8">
-      {comic.notes.map((n) => (
-        <div key={n.label} className="border-l-2 border-brand-purple pl-6">
-          <h3 className="text-xs font-medium uppercase tracking-[0.2em] text-brand-purple mb-3">
-            {n.label}
-          </h3>
-          <p className="text-lg text-ink/75 font-light leading-relaxed">{n.body}</p>
+/** Download the comic (web edition, or full resolution), plus the place-in-the-anthology line. */
+export const ComicActions: React.FC<{
+  comic: Comic;
+  className?: string;
+  /** The place-in-the-anthology line. Off on the home page, where all three comics sit together. */
+  showMeta?: boolean;
+}> = ({ comic, className = '', showMeta = true }) => {
+  const download = downloadUrl(comic);
+  const size = downloadSize(comic);
+  const fullRes = fullResUrl(comic);
+  const quiet =
+    'text-xs font-medium uppercase tracking-[0.18em] text-ink/45 hover:text-ink transition-colors';
+  return (
+    <div className={className}>
+      {download && (
+        <div className={`flex flex-wrap items-center gap-4 ${showMeta ? 'mb-5' : ''}`}>
+          <Button
+            icon
+            className="shrink-0 whitespace-nowrap"
+            href={download}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Download {comic.title}{size ? ` (${size})` : ''}
+          </Button>
+          {fullRes && (
+            <a href={fullRes} target="_blank" rel="noopener noreferrer" className={quiet}>
+              Full resolution{comic.fileSizeLabel ? ` (${comic.fileSizeLabel})` : ''}
+            </a>
+          )}
         </div>
-      ))}
+      )}
+      {showMeta && <p className="text-sm text-ink/45 font-light">{comic.meta}</p>}
     </div>
+  );
+};
 
-    {comic.notesOutro && (
-      <p className="mt-8 text-lg text-ink/75 font-light leading-relaxed">{comic.notesOutro}</p>
-    )}
-
-    <div className="mt-10 flex flex-col sm:flex-row sm:items-center gap-4">
+/** The comic is finished; conversation about it stays open. */
+const ComicDiscussion: React.FC<{ comic: Comic }> = ({ comic }) => (
+  <div>
+    <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-6">
+      Discussion welcome
+    </h2>
+    <p className="text-lg text-ink/70 font-light leading-relaxed">
+      The comic is finished, and so is the anthology it belongs to. Discussion is always welcome.
+    </p>
+    <div className="mt-8 flex flex-col sm:flex-row sm:items-center gap-4">
       <Button
         variant="secondary"
         icon
         className="shrink-0 whitespace-nowrap"
-        href={notesMailto(comic)}
+        href={discussMailto(comic)}
       >
-        Email your notes
+        Email me
       </Button>
       <a
-        href={notesMailto(comic)}
+        href={discussMailto(comic)}
         className="text-sm text-ink/45 font-light hover:text-ink transition-colors"
       >
         lee@cilstudio.tech
       </a>
     </div>
-
-    <p className="mt-8 text-base text-ink/50 font-light leading-relaxed">
-      Happy to talk about the studio and the pipeline separately, just not in the same thread. This
-      one&rsquo;s about the comic.
-    </p>
   </div>
 );
 
-/** The studio context, kept deliberately after the ask. */
+/** The studio behind the comic. */
 const ComicStudio: React.FC<{ comic: Comic }> = ({ comic }) => (
   <div>
     <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-6">
@@ -91,12 +89,11 @@ const ComicStudio: React.FC<{ comic: Comic }> = ({ comic }) => (
       The full thinking behind that
       <ArrowUpRight className="w-4 h-4" />
     </a>
-    <p className="mt-10 text-base text-ink/45 font-light">More comics through the fall.</p>
   </div>
 );
 
 /**
- * A comic's own page: the book, the ask, and the studio behind it.
+ * A comic's own page: the book, the studio behind it, and an open door.
  * Rendered by index.tsx for each comic's slug.
  */
 export const ComicPage: React.FC<{ comic: Comic }> = ({ comic }) => {
@@ -159,11 +156,15 @@ export const ComicPage: React.FC<{ comic: Comic }> = ({ comic }) => {
           </div>
 
           <div className="border-t border-noir-border pt-12">
-            <ComicNotes comic={comic} />
+            <SamplePages comic={comic} />
           </div>
 
           <div className="border-t border-noir-border mt-16 pt-12">
             <ComicStudio comic={comic} />
+          </div>
+
+          <div className="border-t border-noir-border mt-16 pt-12">
+            <ComicDiscussion comic={comic} />
           </div>
 
           {/* Back */}

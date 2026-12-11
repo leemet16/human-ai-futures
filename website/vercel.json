@@ -1,7 +1,28 @@
 {
   "rewrites": [
-    { "source": "/humancode", "destination": "/index.html" },
-    { "source": "/token-hustle", "destination": "/index.html" },
-    { "source": "/off-centre", "destination": "/index.html" }
+    {
+      "source": "/humancode",
+      "destination": "/humancode/index.html"
+    },
+    {
+      "source": "/findings",
+      "destination": "/findings/index.html"
+    },
+    {
+      "source": "/beyond-comics",
+      "destination": "/beyond-comics/index.html"
+    },
+    {
+      "source": "/token-hustle",
+      "destination": "/token-hustle/index.html"
+    },
+    {
+      "source": "/off-centre",
+      "destination": "/off-centre/index.html"
+    },
+    {
+      "source": "/mango-ball",
+      "destination": "/mango-ball/index.html"
+    }
   ]
 }

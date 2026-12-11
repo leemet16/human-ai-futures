@@ -2,17 +2,10 @@ import React, { useEffect } from 'react';
 
 /**
  * The anthology preface, as shared markup so it lives in exactly one place
- * (used by the Anthology section on the main page and by the /humancode page).
+ * (used by the /humancode page).
  */
 export const PrefaceBody: React.FC = () => (
   <>
-    <span className="block text-xs font-medium uppercase tracking-[0.25em] text-ink/40 mb-4">
-      Preface
-    </span>
-    <h2 className="text-3xl md:text-5xl font-bold tracking-tight text-ink mb-12">
-      What this anthology is for
-    </h2>
-
     <div className="space-y-6 font-light leading-relaxed text-ink/75">
       <p className="text-xl md:text-2xl text-ink leading-relaxed">
         I built this studio to test a question: what happens if we let AI amplify the human, instead
@@ -86,13 +79,13 @@ export const PrefaceBody: React.FC = () => (
 );
 
 /**
- * Standalone /humancode page — the philosophy, the test, and the anthology
- * preface. Rendered by index.tsx when the path is /humancode.
+ * Standalone /humancode page — the anthology preface. The short statement of
+ * Humancode and its two-question test live on the home page. Rendered by index.tsx when the path is /humancode.
  */
 export const HumancodePage: React.FC = () => {
   useEffect(() => {
     const prev = document.title;
-    document.title = 'Humancode — Zhudiyo';
+    document.title = 'Humancode · Zhudiyo';
     window.scrollTo(0, 0);
     return () => {
       document.title = prev;
@@ -129,51 +122,15 @@ export const HumancodePage: React.FC = () => {
             Humancode
           </span>
           <h1 className="text-4xl md:text-6xl font-bold tracking-tight leading-[1.05] text-ink mb-8">
-            Keep humans at the center of the making, and of the story.
+            What this anthology is for
           </h1>
           <p className="text-lg md:text-xl text-ink/70 font-light leading-relaxed">
-            Humancode is the studio&rsquo;s name for a single commitment: the human stays at the
-            center of both how the work is made and what the work is about.
+            The preface to The Human Loop. It is where Humancode, the commitment behind the
+            studio and its stories, is set out in full.
           </p>
 
-          {/* The test */}
-          <div className="mt-14 border-t border-noir-border pt-12">
-            <h2 className="text-xs font-medium uppercase tracking-[0.2em] text-ink/40 mb-8">
-              The test: two questions, at every scale
-            </h2>
-            <div className="space-y-6">
-              <div className="flex items-baseline gap-5">
-                <span className="text-brand-purple text-2xl font-light leading-none select-none">
-                  &mdash;
-                </span>
-                <p className="text-2xl md:text-3xl text-ink font-light italic">
-                  Are we amplifying the creator?
-                </p>
-              </div>
-              <div className="flex items-baseline gap-5">
-                <span className="text-brand-yellow text-2xl font-light leading-none select-none">
-                  &mdash;
-                </span>
-                <p className="text-2xl md:text-3xl text-ink font-light italic">
-                  Is humanity at stake in the story?
-                </p>
-              </div>
-            </div>
-            <p className="text-base text-ink/50 font-light mt-8">
-              The subject doesn&rsquo;t have to be human, but humanity has to be at stake.
-            </p>
-          </div>
-
           {/* The preface */}
-          <div className="mt-16 border-t border-noir-border pt-12">
-            <div className="flex flex-wrap items-baseline justify-between gap-3 mb-10">
-              <span className="text-xs font-medium tracking-[0.25em] uppercase text-brand-purple">
-                The Anthology
-              </span>
-              <span className="text-xs font-medium tracking-[0.2em] uppercase text-brand-yellow">
-                Coming 2026
-              </span>
-            </div>
+          <div className="mt-14 border-t border-noir-border pt-12">
             <PrefaceBody />
           </div>
 
