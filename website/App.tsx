@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Menu, X, ChevronDown, ArrowUpRight } from 'lucide-react';
 import { Section } from './components/Section';
 import { Button } from './components/ui/Button';
-import { HumanLoopFramings, Screenshot, WORKSPACE_SHOT } from './components/pageParts';
+import { CUBE_CLIP, HumanLoopFramings, LoopClip, Screenshot, WORKSPACE_SHOT } from './components/pageParts';
 import { ComicActions } from './components/ComicPage';
 import { ANTHOLOGY, COMICS, downloadSize, downloadUrl, fullResUrl } from './data/comics';
 
@@ -231,6 +231,27 @@ const App: React.FC = () => {
           {/* The studio itself */}
           <div className="mt-16 max-w-5xl">
             <Screenshot shot={WORKSPACE_SHOT} />
+            <div className="mt-12 grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+              <LoopClip clip={CUBE_CLIP} />
+              <div>
+                <h3 className="text-2xl font-semibold text-ink tracking-tight mb-4">
+                  The Studio Cube
+                </h3>
+                <p className="text-lg text-ink/60 font-light leading-relaxed">
+                  One cube with six faces, one for each stage, and a lead agent on each face.
+                  Turning the cube is how I move from one stage of the work to the next.
+                </p>
+                <a
+                  href="https://medium.com/digit-l/a-conversation-with-dimensions-c70e4e2266d6"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-6 inline-flex items-center gap-2 text-sm font-medium uppercase tracking-[0.18em] text-brand-purple hover:text-ink transition-colors"
+                >
+                  How the cube came to be
+                  <ArrowUpRight className="w-4 h-4" />
+                </a>
+              </div>
+            </div>
           </div>
         </Section>
 
@@ -637,7 +658,7 @@ const App: React.FC = () => {
                 </h4>
                 <p className="text-base text-ink/60 font-light leading-relaxed">
                   CIL Studio is Lee&rsquo;s human-centred AI practice, and the home of this work.
-                  Zhudiyo is its first product. More products and more research are on the way.
+                  Zhudiyo is its first product.
                 </p>
               </div>
             </div>
@@ -675,6 +696,46 @@ const App: React.FC = () => {
                 Highlights and insights here; full text to follow.
               </p>
             </a>
+            {/* Three essays on how the studio came to be, in reading order */}
+            <div className="md:col-span-2 grid md:grid-cols-3 gap-px bg-noir-border">
+              {[
+                {
+                  title: 'I Was the Orchestration Layer',
+                  blurb:
+                    'Making two comics across disconnected AI tools, and where my attention went.',
+                  href: 'https://medium.com/digit-l/i-was-the-orchestration-layer-c71eacf1cbae',
+                },
+                {
+                  title: 'What Does the Work Need?',
+                  blurb:
+                    'I went looking for a better tool to get past manual AI orchestration. The tool was never the issue.',
+                  href: 'https://medium.com/digit-l/what-does-the-work-need-b80b13a06ba5',
+                },
+                {
+                  title: 'A Conversation With Dimensions',
+                  blurb:
+                    'The Studio Cube: an evolving design for working with many AI agents without being overwhelmed, lost or wasteful.',
+                  href: 'https://medium.com/digit-l/a-conversation-with-dimensions-c70e4e2266d6',
+                },
+              ].map((a, i) => (
+                <a
+                  key={a.title}
+                  href={a.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group bg-noir-900 p-8 flex flex-col transition-colors hover:bg-noir-800"
+                >
+                  <div className="flex items-center justify-between mb-6">
+                    <span className="text-[11px] font-medium uppercase tracking-[0.2em] text-brand-purple">
+                      Building the studio &middot; {i + 1}
+                    </span>
+                    <ArrowUpRight className="w-4 h-4 text-ink/30 group-hover:text-ink transition-colors" />
+                  </div>
+                  <h3 className="text-xl font-semibold text-ink mb-2">{a.title}</h3>
+                  <p className="text-sm text-ink/55 leading-relaxed font-light">{a.blurb}</p>
+                </a>
+              ))}
+            </div>
             {[
               {
                 kind: 'Essay · Medium',

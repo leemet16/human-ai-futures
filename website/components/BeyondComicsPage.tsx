@@ -1,5 +1,8 @@
 import React from 'react';
 import {
+  CUBE_CLIP,
+  Clip,
+  LoopClip,
   Screenshot,
   Shot,
   StandalonePage,
@@ -83,7 +86,14 @@ export const LESSONS: {
   },
 ];
 
-const DESIGN_CHANGES: { title: string; body: string; shots?: Shot[] }[] = [
+const DESIGN_CHANGES: {
+  title: string;
+  body: string;
+  clip?: Clip;
+  shots?: Shot[];
+  /** The essay that tells this part at length. */
+  essay?: { title: string; href: string };
+}[] = [
   {
     title: 'Specialized entries that open an editor',
     body: 'The sidebar began with an entry for every character, page and image, and it was noise. Listing every thing is the lazy answer. Cutting it down to a few specialized entries for each stage forced a better question: how should I move through what this stage holds? The answer went into the editors. Each one shows the items in its stage and how they relate, and lets me move between them and edit them in place.',
@@ -103,13 +113,14 @@ const DESIGN_CHANGES: { title: string; body: string; shots?: Shot[] }[] = [
   {
     title: 'From a flat chat to the Studio Cube',
     body: 'One flat chat with many agents failed. It was too much, too fast. A chat is a rectangle with a single view, and the conversation needed dimensions. The first answer was six cubes, one for each stage, each with six faces. Thirty-six faces were too many. What held is the Studio Cube: a single cube with six faces, one per stage. I talk to the lead agent on that face, and the lead engages the team behind it, consulting another agent or convening a few of them when the work calls for it. This is unflattening: seeing the work from more than one vantage.',
-    shots: [
-      shot(
-        'studio-cube',
-        'The Studio Cube on its Characters face, beside the Stack',
-        'The Studio Cube on its Characters face: the lead, the team behind it, and the six stages along the bottom.',
-      ),
-    ],
+    clip: {
+      ...CUBE_CLIP,
+      caption: 'The Studio Cube, turning from one stage to the next. Each face is a conversation with that stage’s lead agent.',
+    },
+    essay: {
+      title: 'A Conversation With Dimensions',
+      href: 'https://medium.com/digit-l/a-conversation-with-dimensions-c70e4e2266d6',
+    },
   },
   {
     title: 'More ways to engage an agent than chat',
@@ -285,6 +296,20 @@ export const BeyondComicsPage: React.FC = () => (
             <p className="text-base md:text-lg text-ink/70 font-light leading-relaxed">
               {d.body}
             </p>
+            {d.clip && <LoopClip clip={d.clip} className="mt-8 max-w-xl" />}
+            {d.essay && (
+              <p className="mt-5 text-base text-ink/60 font-light">
+                The longer story:{' '}
+                <a
+                  href={d.essay.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ink underline decoration-brand-purple/50 underline-offset-4 hover:decoration-brand-purple"
+                >
+                  {d.essay.title}
+                </a>
+              </p>
+            )}
             {d.shots?.map((sh) => (
               <Screenshot key={sh.src} shot={sh} className="mt-8" />
             ))}

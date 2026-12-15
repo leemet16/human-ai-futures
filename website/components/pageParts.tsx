@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Maximize2, X } from 'lucide-react';
+import { Maximize2, Pause, Play, X } from 'lucide-react';
 
 /**
  * Parts shared by the /findings and /beyond-comics pages (and the home page's
@@ -123,6 +123,87 @@ export const Screenshot: React.FC<{ shot: Shot; className?: string }> = ({
       )}
     </figure>
   );
+};
+
+/** A short silent recording. Files live in public/assets/studio/motion as <file>.mp4 and <file>.jpg. */
+export interface Clip {
+  file: string;
+  alt: string;
+  caption?: string;
+}
+
+/**
+ * A looping recording that plays while it is on screen, with a pause button.
+ * For readers who ask for reduced motion it stays on its still until played.
+ */
+export const LoopClip: React.FC<{ clip: Clip; className?: string }> = ({ clip, className = '' }) => {
+  const video = useRef<HTMLVideoElement>(null);
+  const [playing, setPlaying] = useState(false);
+  /** The reader has chosen: scrolling no longer starts it. */
+  const held = useRef(false);
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    held.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const seen = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) v.pause();
+        else if (!held.current) v.play().catch(() => {});
+      },
+      { threshold: 0.4 },
+    );
+    seen.observe(v);
+    return () => seen.disconnect();
+  }, []);
+
+  const toggle = () => {
+    const v = video.current;
+    if (!v) return;
+    held.current = !v.paused;
+    if (v.paused) v.play().catch(() => {});
+    else v.pause();
+  };
+
+  return (
+    <figure className={className}>
+      <div className="relative border border-noir-border">
+        <video
+          ref={video}
+          src={`/assets/studio/motion/${clip.file}.mp4`}
+          poster={`/assets/studio/motion/${clip.file}.jpg`}
+          aria-label={clip.alt}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          className="w-full h-auto block"
+          width={1080}
+          height={1062}
+          preload="metadata"
+          muted
+          loop
+          playsInline
+        />
+        <button
+          type="button"
+          onClick={toggle}
+          className="absolute right-3 bottom-3 inline-flex items-center gap-2 px-3 py-1.5 bg-noir-900/85 border border-noir-border text-[11px] font-medium uppercase tracking-[0.18em] text-ink/70 hover:text-ink transition-colors"
+        >
+          {playing ? <Pause className="w-3 h-3" /> : <Play className="w-3 h-3" />}
+          {playing ? 'Pause' : 'Play'}
+        </button>
+      </div>
+      {clip.caption && (
+        <figcaption className="mt-3 text-sm text-ink/45 font-light leading-relaxed">
+          {clip.caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+};
+
+export const CUBE_CLIP: Clip = {
+  file: 'studio-cube',
+  alt: 'The Studio Cube turning from one stage to the next, each face holding a conversation with that stage’s lead agent',
 };
 
 export const WORKSPACE_SHOT = shot(

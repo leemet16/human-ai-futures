@@ -33,7 +33,9 @@ export const ComicActions: React.FC<{
             target="_blank"
             rel="noopener noreferrer"
           >
-            Download {comic.title}{size ? ` (${size})` : ''}
+            {/* On a home card the title is just above, and the long label would not fit */}
+            Download{showMeta ? ` ${comic.title}` : <span className="sr-only"> {comic.title}</span>}
+            {size ? ` (${size})` : ''}
           </Button>
           {fullRes && (
             <a href={fullRes} target="_blank" rel="noopener noreferrer" className={quiet}>
